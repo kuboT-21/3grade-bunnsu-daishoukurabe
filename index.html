@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分数の大きさ比べ練習帳</title>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --accent-color: #ff9f43;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --bg-color: #fdfcf0;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .no-print {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            width: 100%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        button {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            color: white;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        .btn-new { background-color: var(--accent-color); }
+        .btn-check { background-color: var(--success-color); }
+        .btn-save { background-color: #9b59b6; }
+        .btn-print { background-color: var(--primary-color); }
+
+        .page {
+            background: white;
+            width: 95%;
+            max-width: 210mm;
+            min-height: 297mm;
+            padding: 15mm;
+            margin: 20px 0;
+            box-sizing: border-box;
+            box-shadow: 0 0 15px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            font-size: 26px;
+            margin-bottom: 20px;
+            border-bottom: 3px double var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            font-size: 18px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .date-box {
+            font-weight: bold;
+            white-space: nowrap;
+            padding-top: 5px;
+        }
+
+        .user-info-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .name-box {
+            border-bottom: 2px solid #333;
+            width: 100%;
+            max-width: 350px;
+            display: flex;
+            align-items: baseline;
+            padding-bottom: 2px;
+            white-space: nowrap;
+        }
+
+        .name-label { flex-shrink: 0; margin-right: 5px; }
+        .name-box input {
+            border: none;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            font-size: 20px;
+            width: 100%;
+            outline: none;
+            background: transparent;
+        }
+
+        #score-display {
+            font-size: 24px;
+            color: var(--danger-color);
+            font-weight: bold;
+            text-align: right;
+            width: 100%;
+            min-height: 30px;
+        }
+
+        /* 問題レイアウト */
+        .instruction {
+            font-size: 18px;
+            margin-bottom: 20px;
+            background: #f0f7ff;
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .problem-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            flex-grow: 1;
+        }
+
+        .problem-card {
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 20px 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background: #fff;
+        }
+
+        .p-num {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 28px;
+            height: 28px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .compare-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 32px;
+        }
+
+        /* 分数表示スタイル */
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            font-weight: bold;
+        }
+        .frac-num { border-bottom: 2px solid #333; padding: 0 5px; line-height: 1; }
+        .frac-den { padding: 0 5px; line-height: 1; }
+        .whole-num { font-size: 40px; font-weight: bold; }
+
+        /* 入力ボックス */
+        .symbol-input {
+            width: 60px;
+            height: 60px;
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+            text-align: center;
+            font-size: 32px;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background: #fff;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .symbol-input:focus {
+            background: #fff9e6;
+            transform: scale(1.05);
+        }
+
+        .mark {
+            position: absolute;
+            right: 5px;
+            font-size: 45px;
+            font-weight: bold;
+        }
+        /* 〇と×をどちらも赤色に設定 */
+        .correct { color: #ff4757; }
+        .wrong { color: #ff4757; }
+
+        /* カスタムモーダル */
+        #modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 85%;
+            max-width: 400px;
+        }
+        .modal-btn { background: var(--primary-color); margin-top: 15px; }
+
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            .no-print, #modal-overlay, #fireworks, .instruction { display: none !important; }
+            body { background: white; }
+            .page { box-shadow: none; border: none; width: 100%; margin: 0; padding: 5mm; }
+            .mark, #score-display { display: none !important; }
+            .problem-card { border-color: #ccc; }
+            .symbol-input { border-color: #333 !important; }
+        }
+
+        canvas#fireworks {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 2500;
+        }
+
+        @media (max-width: 600px) {
+            .problem-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="no-print">
+    <button class="btn-new" onclick="makeProblems()">新しい問題</button>
+    <button class="btn-check" onclick="check()">答え合わせ</button>
+    <button class="btn-save" onclick="downloadResult()">結果を画像で保存</button>
+    <button class="btn-print" onclick="handlePrint()">印刷する</button>
+</div>
+
+<div class="page" id="capture-target">
+    <h1>分数の大きさ比べ（真分数と１）</h1>
+
+    <div class="header-info">
+        <div id="today-date" class="date-box"></div>
+        <div class="user-info-right">
+            <div class="name-box">
+                <span class="name-label">なまえ：</span>
+                <input type="text" id="user-name" placeholder="なまえをかいてね">
+            </div>
+            <div id="score-display"></div>
+        </div>
+    </div>
+
+    <p class="instruction">□に <b>＞</b> か <b>＜</b> か <b>＝</b> を かきましょう。</p>
+
+    <div id="problem-area" class="problem-list"></div>
+</div>
+
+<div id="modal-overlay">
+    <div class="modal-content">
+        <h2 id="modal-title"></h2>
+        <p id="modal-message"></p>
+        <button class="modal-btn" onclick="closeModal()">とじる</button>
+    </div>
+</div>
+
+<script>
+    let problemData = [];
+    let currentScore = 0;
+
+    function handlePrint() { window.focus(); setTimeout(() => window.print(), 250); }
+
+    function zenToHanSymbol(str) {
+        return str.replace(/[＞]/g, ">").replace(/[＜]/g, "<").replace(/[＝]/g, "=").trim();
+    }
+
+    const today = new Date();
+    document.getElementById('today-date').innerText = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+
+    function getFractionHTML(num, den) {
+        return `<div class="fraction"><div class="frac-num">${num}</div><div class="frac-den">${den}</div></div>`;
+    }
+
+    function makeProblems() {
+        const area = document.getElementById('problem-area');
+        area.innerHTML = '';
+        document.getElementById('score-display').innerText = '';
+        problemData = [];
+
+        for (let i = 1; i <= 10; i++) {
+            let leftVal, rightVal, leftHTML, rightHTML, correctSymbol;
+            const type = Math.floor(Math.random() * 4);
+
+            if (type === 0) {
+                // 真分数同士の比較
+                const den = [3, 4, 5, 6, 7, 8, 9, 10][Math.floor(Math.random() * 8)];
+                const n1 = Math.floor(Math.random() * (den - 1)) + 1;
+                let n2 = Math.floor(Math.random() * (den - 1)) + 1;
+                if (n1 === n2) n2 = (n1 % (den - 1)) + 1;
+                leftVal = n1 / den;
+                rightVal = n2 / den;
+                leftHTML = getFractionHTML(n1, den);
+                rightHTML = getFractionHTML(n2, den);
+            } else if (type === 1) {
+                // 真分数 vs 1
+                const den = [3, 4, 5, 6, 8, 10][Math.floor(Math.random() * 6)];
+                const num = Math.floor(Math.random() * (den - 1)) + 1;
+                leftVal = num / den;
+                rightVal = 1;
+                leftHTML = getFractionHTML(num, den);
+                rightHTML = `<span class="whole-num">1</span>`;
+            } else if (type === 2) {
+                // 1 vs 真分数
+                const den = [3, 4, 5, 6, 8, 10][Math.floor(Math.random() * 6)];
+                const num = Math.floor(Math.random() * (den - 1)) + 1;
+                leftVal = 1;
+                rightVal = num / den;
+                leftHTML = `<span class="whole-num">1</span>`;
+                rightHTML = getFractionHTML(num, den);
+            } else {
+                // 等号（1 = n/n）
+                const den = [3, 4, 5, 6, 8, 10][Math.floor(Math.random() * 6)];
+                leftVal = 1; rightVal = 1;
+                if (Math.random() > 0.5) {
+                    leftHTML = `<span class="whole-num">1</span>`;
+                    rightHTML = getFractionHTML(den, den);
+                } else {
+                    leftHTML = getFractionHTML(den, den);
+                    rightHTML = `<span class="whole-num">1</span>`;
+                }
+            }
+
+            if (leftVal > rightVal) correctSymbol = ">";
+            else if (leftVal < rightVal) correctSymbol = "<";
+            else correctSymbol = "=";
+
+            problemData.push(correctSymbol);
+
+            const card = document.createElement('div');
+            card.className = 'problem-card';
+            card.innerHTML = `
+                <div class="p-num">${i}</div>
+                <div class="compare-row">
+                    ${leftHTML}
+                    <input type="text" class="symbol-input" id="input-${i}" maxlength="1" oninput="this.value=zenToHanSymbol(this.value)" autocomplete="off">
+                    ${rightHTML}
+                </div>
+                <div id="mark-${i}" class="mark"></div>
+            `;
+            area.appendChild(card);
+        }
+    }
+
+    function check() {
+        currentScore = 0;
+        let unanswered = false;
+
+        for (let i = 1; i <= 10; i++) {
+            const inputEl = document.getElementById(`input-${i}`);
+            const userVal = inputEl.value.trim();
+            const mark = document.getElementById(`mark-${i}`);
+            
+            if (userVal === "") {
+                unanswered = true;
+                mark.innerHTML = '×';
+                mark.className = 'mark wrong';
+                continue;
+            }
+
+            if (userVal === problemData[i-1]) {
+                mark.innerHTML = '〇';
+                mark.className = 'mark correct';
+                currentScore += 10;
+                inputEl.style.borderColor = "#2ecc71";
+            } else {
+                mark.innerHTML = '×';
+                mark.className = 'mark wrong';
+                inputEl.style.borderColor = "#e74c3c";
+            }
+        }
+
+        document.getElementById('score-display').innerText = `${currentScore} / 100点`;
+
+        if (currentScore === 100) {
+            launchFireworks();
+            showModal("✨ パーフェクト！ ✨", "全問正解！分数の大きさマスターだね！");
+        } else if (unanswered) {
+            showModal("おわったよ", "まだ空いているところがあるよ。全部うめてみよう！");
+        } else {
+            showModal("答え合わせ", `点数は ${currentScore}点 でした。<br>まちがえた記号の向きを確認してみよう！`);
+        }
+    }
+
+    function showModal(title, msg) {
+        document.getElementById('modal-title').innerHTML = title;
+        document.getElementById('modal-message').innerHTML = msg;
+        document.getElementById('modal-overlay').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('modal-overlay').style.display = 'none'; }
+
+    async function downloadResult() {
+        const target = document.getElementById('capture-target');
+        const name = document.getElementById('user-name').value || "なまえなし";
+        showModal("保存中", "画像を生成しています...");
+        try {
+            const canvas = await html2canvas(target, { scale: 2, backgroundColor: "#fdfcf0" });
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `分数比較練習_${name}.jpg`;
+            a.click();
+            closeModal();
+        } catch (e) {
+            showModal("エラー", "保存に失敗しました。");
+        }
+    }
+
+    const f_canvas = document.getElementById('fireworks');
+    const ctx = f_canvas.getContext('2d');
+    let particles = [];
+    function f_resize() { f_canvas.width = window.innerWidth; f_canvas.height = window.innerHeight; }
+    window.addEventListener('resize', f_resize);
+    f_resize();
+
+    class Particle {
+        constructor(x, y, color) {
+            this.x = x; this.y = y; this.color = color;
+            this.vel = { x: (Math.random()-0.5)*15, y: (Math.random()-0.5)*15 };
+            this.life = 1.0;
+        }
+        draw() {
+            ctx.globalAlpha = this.life;
+            ctx.fillStyle = this.color;
+            ctx.beginPath(); ctx.arc(this.x, this.y, 3, 0, Math.PI*2); ctx.fill();
+        }
+        update() { this.x += this.vel.x; this.y += this.vel.y; this.vel.y += 0.15; this.life -= 0.02; }
+    }
+
+    let animationId = null;
+    function launchFireworks() {
+        const colors = ['#FF5252', '#FFEB3B', '#2196F3', '#E91E63', '#00E676'];
+        for(let f=0; f<8; f++) {
+            setTimeout(() => {
+                const x = Math.random()*f_canvas.width;
+                const y = Math.random()*f_canvas.height*0.5;
+                const color = colors[Math.floor(Math.random()*colors.length)];
+                for(let i=0; i<40; i++) particles.push(new Particle(x, y, color));
+            }, f*200);
+        }
+        if(!animationId) f_animate();
+    }
+
+    function f_animate() {
+        ctx.clearRect(0,0,f_canvas.width, f_canvas.height);
+        particles = particles.filter(p => p.life > 0);
+        particles.forEach(p => { p.update(); p.draw(); });
+        if(particles.length > 0) animationId = requestAnimationFrame(f_animate);
+        else animationId = null;
+    }
+
+    window.onload = makeProblems;
+</script>
+</body>
+</html>
